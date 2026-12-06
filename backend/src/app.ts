@@ -5,6 +5,7 @@ import { errorHandler } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.js";
 import { drinksRouter } from "./routes/drinks.js";
 import { ordersRouter } from "./routes/orders.js";
+import { reportsRouter } from "./routes/reports.js";
 import { usersRouter } from "./routes/users.js";
 import { createSessionMiddleware } from "./session.js";
 
@@ -22,6 +23,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/drinks", drinksRouter);
   app.use("/api/orders", ordersRouter);
+  app.use("/api/reports", reportsRouter);
   app.use("/api/users", usersRouter);
 
   app.use("/api", (_req, res) => {

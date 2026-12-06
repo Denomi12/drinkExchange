@@ -103,6 +103,46 @@ Cevovod je definiran v [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml
 
 Faze `lint`, `build` in `test` tečejo vzporedno in so v zaščiti veje `main` nastavljene kot obvezne preverbe, zato pull requesta s padajočim cevovodom ni mogoče združiti.
 
+## Agentno programiranje
+
+### Orodje
+
+Projekt je pripravljen za **[Claude Code](https://claude.com/claude-code)** (Anthropic), uporabljen z modelom **Claude Opus 5.5**. Navodila so v `AGENTS.md`, zato jih lahko uporabijo tudi drugi agenti, ki to datoteko berejo.
+
+### Zagon na projektu
+
+```bash
+# 1. Namestitev (enkrat; potrebuje Node.js 18+)
+npm install -g @anthropic-ai/claude-code
+
+# 2. Pripravi okolje, kot je opisano v »Lokalni zagon« (baza, npm install, .env)
+docker compose up -d
+
+# 3. Zagon v korenu repozitorija
+cd drinkExchange
+claude
+```
+
+Claude Code lahko zaženemo tudi kot razširitev za VS Code ali JetBrains; vedno ga odpremo v korenu repozitorija, da prebere `CLAUDE.md` in `.claude/`.
+
+- Ob prvem zagonu agent ponudi odobritev MCP strežnika Playwright iz `.mcp.json` (v `.claude/settings.json` je že odobren).
+- Model izberemo z `/model`, skille zaženemo z `/preveri` in `/pisanje-testov` (agent jih uporabi tudi sam, ko naloga ustreza opisu).
+- Nova funkcionalnost gre po specifikacijskem toku: `spec.md` → `plan.md` (pregleda človek) → `tasks.md` → implementacija s testi → `preveri.sh` → PR. Vzorec je [docs/specs/001-najbolj-prodajane-pijace/](docs/specs/001-najbolj-prodajane-pijace/).
+
+### Datoteke za agenta
+
+| Datoteka / mapa | Kaj vsebuje |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Glavna navodila: ukazi, struktura, kje je dokumentacija, konvencije kodiranja, specifikacijski tok, kaj se ne sme spreminjati brez potrditve. |
+| [CLAUDE.md](CLAUDE.md) | Vstopna točka za Claude Code; z `@AGENTS.md` uvozi skupna navodila. |
+| [.claude/settings.json](.claude/settings.json) | Dovoljenja (`allow`/`ask`/`deny` za ukaze in datoteke), odobren MCP strežnik in hook `PostToolUse`. |
+| [.claude/hooks/lint.sh](.claude/hooks/lint.sh) | Po vsakem urejanju `.ts`/`.tsx` zažene `eslint --fix` za to datoteko in agentu vrne preostale napake. |
+| [.claude/skills/preveri/](.claude/skills/preveri/) | Skill `preveri` in skript `preveri.sh`: lint, typecheck, build in testi kot v CI, z navodili za pogoste napake. |
+| [.claude/skills/pisanje-testov/](.claude/skills/pisanje-testov/) | Skill `pisanje-testov`: konvencije backend (Vitest + Supertest) in frontend testov, primer in pasti. |
+| [.mcp.json](.mcp.json) | MCP strežnik Playwright za preverjanje vmesnika v brskalniku; izhod v `.playwright-mcp/` (ni v gitu). |
+| [docs/specs/](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
+| [docs/adr/](docs/adr/) | Arhitekturne odločitve; agent upošteva samo ADR s statusom »sprejeto«. |
+
 ## Dokumentacija
 
 - [01 – Zasnova rešitve](docs/01-zasnova-resitve.md)

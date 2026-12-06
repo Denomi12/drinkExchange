@@ -102,7 +102,7 @@ Kriteriji sprejemljivosti:
 
 ### US-10 – Najbolj prodajane pijače
 **Kot** upravitelj **želim** videti razvrstitev pijač po prodani količini v izbranem obdobju, **da** vem, kaj je najbolj priljubljeno.
-*Funkcionalnost:* #8
+*Funkcionalnost:* #8 · *Specifikacija:* [001 – Najbolj prodajane pijače](specs/001-najbolj-prodajane-pijace/spec.md) (implementirano)
 
 Kriteriji sprejemljivosti:
 - Izbira obdobja (danes, 7 dni, poljubno); upoštevana so samo zaključena naročila.
