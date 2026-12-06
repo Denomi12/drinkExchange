@@ -71,6 +71,13 @@ npm test
 
 Nova funkcionalnost dobi mapo `docs/specs/NNN-<ime>/` s `spec.md`, `plan.md` in `tasks.md`. Nova arhitekturna odločitev dobi nov ADR po predlogi `docs/adr/adr-template.md`.
 
+Specifikacijski tok (vzorec: [docs/specs/001-najbolj-prodajane-pijace/](docs/specs/001-najbolj-prodajane-pijace/)):
+
+1. `spec.md`: zgodba, zahteve, poslovna pravila, API in oštevilčeni kriteriji sprejemljivosti (K1, K2 …).
+2. `plan.md`: datoteke, ki se dodajo ali spremenijo, poizvedbe in tabela »test → kriterij«. Pred implementacijo ga da agent uporabniku v pregled.
+3. `tasks.md`: majhne naloge s potrditvenimi polji; najprej testi, ki padejo, nato koda; vsak del se konča z `preveri.sh`.
+4. Na koncu: nova pot v *Osnutek API* v `docs/04-…`, povezava na specifikacijo pri zgodbi v `docs/05-…` in ročni pregled strani prek Playwright MCP.
+
 ## Konvencije kodiranja in poimenovanja
 
 - **Jezik:** uporabniški vmesnik, sporočila napak API-ja, komentarji, imena testov in dokumentacija so v slovenščini; identifikatorji v kodi so v angleščini.
@@ -97,7 +104,9 @@ Nova funkcionalnost dobi mapo `docs/specs/NNN-<ime>/` s `spec.md`, `plan.md` in 
 - **Surovi SQL:** samo s tagged template `prisma.$queryRaw` (vezani parametri); `SUM` celih števil pretvori z `::int`.
 - **Frontend:**
   - klici prek `api<T>()` iz `lib/api.ts`, tipi v `lib/types.ts`, zneski s `formatEur()`, napake s `FieldErrors`;
-  - brez nečistih klicev (`Date.now()`) med izrisom in brez sinhronega `setState` v `useEffect` (ESLint `react-hooks`).
+  - brez nečistih klicev (`Date.now()`) med izrisom in brez sinhronega `setState` v `useEffect` (ESLint `react-hooks`);
+  - logiko (obdobja, izračuni, formatiranje) daj v čiste funkcije v `lib/`, ki trenutni čas dobijo kot argument; frontend testi tečejo brez DOM-a in testirajo samo te funkcije;
+  - besedila s številom ne sklanjaj ob številu (»Prodanih 3 kosov« je narobe); uporabi obliko »Prodanih kosov: 3«.
 - **Testi:**
   - vsak `describe` začne z `beforeEach(resetDb)`;
   - vsak kriterij sprejemljivosti ima test, vključno z 401/403 in 400.

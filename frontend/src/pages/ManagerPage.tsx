@@ -7,6 +7,7 @@ export function ManagerPage() {
       <nav className="row tabs">
         <NavLink to="/upravljanje/pijace" className="button">Pijače</NavLink>
         <NavLink to="/upravljanje/narocila" className="button">Vsa naročila</NavLink>
+        <NavLink to="/upravljanje/prodaja" className="button">Najbolj prodajane</NavLink>
         <NavLink to="/upravljanje/uporabniki" className="button">Uporabniki</NavLink>
       </nav>
       <Outlet />

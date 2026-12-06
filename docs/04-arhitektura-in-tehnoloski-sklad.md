@@ -34,6 +34,7 @@ flowchart LR
 | `GET /api/orders` | natakar (lastna), upravitelj (vsa) | Pregled naročil. |
 | `POST /api/drinks` | upravitelj | Doda pijačo z omejitvami cen. |
 | `PATCH /api/drinks/:id` | upravitelj | Posodobi ponudbo in cenovne omejitve. |
+| `GET /api/reports/top-drinks?from=&to=` | upravitelj | Najbolj prodajane pijače v obdobju `[from, to)` ([spec 001](specs/001-najbolj-prodajane-pijace/spec.md)). |
 
 Vsa preverjanja pravic in poslovna pravila se izvajajo v backendu; prikaz skritih gumbov v frontendu ni varnostni mehanizem.
 

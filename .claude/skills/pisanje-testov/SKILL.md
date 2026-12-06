@@ -1,13 +1,13 @@
 ---
 name: pisanje-testov
-description: Napiše backend teste za DrinkExchange po konvencijah projekta (Vitest + Supertest proti testni bazi). Uporabi, ko dodajaš ali spreminjaš API končno točko ali poslovno pravilo ali ko uporabnik reče "napiši teste".
+description: Napiše teste za DrinkExchange po konvencijah projekta (backend Vitest + Supertest proti testni bazi, frontend Vitest za čiste funkcije v src/lib). Uporabi, ko dodajaš ali spreminjaš API končno točko, poslovno pravilo ali frontend logiko ali ko uporabnik reče "napiši teste".
 ---
 
 # Pisanje testov
 
-Datoteka: `backend/test/<vir>.test.ts`. Zaženi z `npm test -- <vir>` v `backend/`.
+Backend: datoteka `backend/test/<vir>.test.ts`. Zaženi z `npm test -- <vir>` v `backend/`. Za frontend glej razdelek *Frontend* spodaj.
 
-## Pravila
+## Pravila (backend)
 
 - Vsak `describe` začne z `beforeEach(resetDb)`.
 - Podatke pripravi s pomožnimi funkcijami iz `test/helpers.ts` (`createDrink`, `createUser`, `loginAs`). Stanja, ki jih API ne zna ustvariti (npr. pretekli `completedAt`), zapiši neposredno prek `prisma`.
@@ -46,5 +46,19 @@ describe("GET /api/<vir>", () => {
   });
 });
 ```
+
+## Pasti
+
+- **Obdobja:** preveri obe meji `[from, to)`: zapis točno ob `from` je vključen, točno ob `to` ni. Naročilo, ustvarjeno pred obdobjem in zaključeno v njem, je vključeno (šteje `completed_at`).
+- **Zneski iz poročil:** pripravi postavke z drugačnim `unitPrice` od trenutne cene pijače in po tem cene spremeni, da test dokaže, da se uporablja zaklenjena cena.
+- **Zod `z.coerce.date()`:** manjkajoč parameter (`undefined`) postane neveljaven datum, zato vrne 400; to preveri v `it.each`.
+
+## Frontend
+
+Datoteka: `frontend/test/<ime>.test.ts`. Testi tečejo v Node brez DOM-a (ni jsdom ali Testing Library, novih paketov ne dodajaj), zato testiraj čiste funkcije iz `src/lib/`, ne komponent.
+
+- Trenutni čas podaj kot argument (`periodRange("today", new Date(2026, 11, 6))`), ne kliči `Date.now()` v funkciji.
+- Meje lokalnih dni primerjaj z `new Date(y, m - 1, d).toISOString()`, ne s fiksnim UTC nizom, ker je rezultat odvisen od časovnega pasu računalnika ali CI.
+- Klic API-ja testiraj z `vi.stubGlobal("fetch", …)` (glej `test/api-client.test.ts`).
 
 Na koncu uporabi skill `preveri`.
