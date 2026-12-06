@@ -21,6 +21,10 @@ DrinkExchange je spletna aplikacija za bar, v katerem se cene pijač spreminjajo
 
 ```text
 .
+├── AGENTS.md            # navodila za AI agente (konvencije, ukazi, potek dela)
+├── CLAUDE.md            # za Claude Code: uvozi AGENTS.md
+├── .mcp.json            # MCP strežnik Playwright (brez skrivnosti)
+├── .claude/             # skills/ (preveri, pisanje-testov), hooks/, settings.json
 ├── frontend/            # React + Vite aplikacija
 ├── backend/             # Express API, cenovno opravilo, Prisma
 │   ├── prisma/          # shema, migracije, seed
@@ -28,7 +32,11 @@ DrinkExchange je spletna aplikacija za bar, v katerem se cene pijač spreminjajo
 │   └── test/            # Vitest + Supertest
 ├── docker/              # inicializacija baze
 ├── docker-compose.yml   # PostgreSQL za lokalni razvoj
-└── docs/                # projektna dokumentacija in ADR
+└── docs/
+    ├── *.md             # projektna dokumentacija
+    ├── wireframes/      # slike wireframov
+    ├── adr/             # arhitekturne odločitve
+    └── specs/           # specifikacije funkcionalnosti (spec.md, plan.md, tasks.md)
 ```
 
 ## Lokalni zagon
@@ -103,6 +111,11 @@ Faze `lint`, `build` in `test` tečejo vzporedno in so v zaščiti veje `main` n
 - [04 – Arhitektura in tehnološki sklad](docs/04-arhitektura-in-tehnoloski-sklad.md)
 - [05 – Uporabniške zgodbe](docs/05-uporabniske-zgodbe.md)
 - [06 – Wireframes](docs/06-wireframes.md)
+- [07 – Pregled projekta](docs/07-pregled-projekta.md)
+
+### Specifikacije funkcionalnosti
+
+Vsaka nova funkcionalnost dobi mapo `docs/specs/NNN-<ime>/` s `spec.md` (kaj in zakaj), `plan.md` (tehnični načrt) in `tasks.md` (naloge).
 
 ### Arhitekturne odločitve (ADR)
 
