@@ -27,14 +27,25 @@ export function toPublicDrink(drink: Drink, firstChange?: Pick<PriceHistory, "ol
   };
 }
 
-export async function listPublicDrinks(now = new Date()) {
+/** Aktivne pijače za javni cenik; s `category` samo pijače te kategorije. */
+export async function listPublicDrinks({ category }: { category?: string } = {}, now = new Date()) {
   const trendStart = new Date(now.getTime() - TREND_WINDOW_MS);
   const drinks = await prisma.drink.findMany({
-    where: { active: true },
+    where: { active: true, ...(category !== undefined && { category }) },
     orderBy: [{ category: "asc" }, { name: "asc" }],
     include: { priceHistory: { where: { changedAt: { gte: trendStart } }, orderBy: { changedAt: "asc" }, take: 1 } },
   });
   return drinks.map((d) => toPublicDrink(d, d.priceHistory[0]));
+}
+
+/** Različne kategorije aktivnih pijač po slovenski abecedi (Č za C), zato razvrščanje v JS. */
+export async function listCategories() {
+  const rows = await prisma.drink.findMany({
+    where: { active: true },
+    distinct: ["category"],
+    select: { category: true },
+  });
+  return rows.map((r) => r.category).sort((a, b) => a.localeCompare(b, "sl"));
 }
 
 const HISTORY_WINDOW_MS = 60 * 60 * 1000;

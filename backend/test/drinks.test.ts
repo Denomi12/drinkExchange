@@ -125,3 +125,113 @@ describe("GET /api/drinks", () => {
     });
   });
 });
+
+const names = (body: { name: string }[]) => body.map((d) => d.name);
+
+describe("GET /api/drinks?category=", () => {
+  beforeEach(resetDb);
+
+  async function seedMenu() {
+    await createDrink({ name: "Union", category: "Pivo" });
+    await createDrink({ name: "Laško", category: "Pivo" });
+    await createDrink({ name: "Skrito pivo", category: "Pivo", active: false });
+    await createDrink({ name: "Mojito", category: "Koktajli" });
+    await createDrink({ name: "Cola", category: "Brezalkoholne" });
+  }
+
+  it("vrne samo aktivne pijače izbrane kategorije, razvrščene po imenu", async () => {
+    await seedMenu();
+
+    const res = await request(app).get("/api/drinks").query({ category: "Pivo" });
+
+    expect(res.status).toBe(200);
+    expect(names(res.body)).toEqual(["Laško", "Union"]);
+  });
+
+  it("filtrirana pijača ima enak DTO kot v nefiltriranem ceniku", async () => {
+    await seedMenu();
+    const drink = await prisma.drink.findFirstOrThrow({ where: { name: "Mojito" } });
+    await prisma.priceHistory.create({
+      data: { drinkId: drink.id, changedAt: ago(1), oldPrice: 2.9, newPrice: 3, unitsSold: 2 },
+    });
+
+    const all = (await request(app).get("/api/drinks")).body;
+    const filtered = (await request(app).get("/api/drinks").query({ category: "Koktajli" })).body;
+
+    expect(filtered).toEqual(all.filter((d: { name: string }) => d.name === "Mojito"));
+    expect(filtered[0]).toMatchObject({ category: "Koktajli", previousPrice: "2.90", change: "0.10" });
+  });
+
+  it("brez parametra vrne vse aktivne pijače", async () => {
+    await seedMenu();
+
+    const res = await request(app).get("/api/drinks");
+
+    expect(names(res.body)).toEqual(["Cola", "Mojito", "Laško", "Union"]);
+  });
+
+  it.each([
+    ["neznana kategorija", "Vino"],
+    ["drugačne velike črke", "pivo"],
+  ])("%s vrne prazen seznam", async (_case, category) => {
+    await seedMenu();
+
+    const res = await request(app).get("/api/drinks").query({ category });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it("kategorijo pred primerjavo obreže", async () => {
+    await seedMenu();
+
+    const res = await request(app).get("/api/drinks").query({ category: "  Pivo " });
+
+    expect(names(res.body)).toEqual(["Laško", "Union"]);
+  });
+
+  it.each([
+    ["prazna kategorija", "category="],
+    ["samo presledki", "category=%20%20"],
+    ["predolga kategorija", `category=${"a".repeat(51)}`],
+    ["dvakrat podana kategorija", "category=Pivo&category=Koktajli"],
+  ])("%s vrne 400 s podrobnostmi", async (_case, query) => {
+    const res = await request(app).get(`/api/drinks?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.details.length).toBeGreaterThan(0);
+  });
+});
+
+describe("GET /api/drinks/categories", () => {
+  beforeEach(resetDb);
+
+  it("vrne vsako kategorijo aktivnih pijač enkrat, po slovenski abecedi", async () => {
+    await createDrink({ name: "Union", category: "Pivo" });
+    await createDrink({ name: "Laško", category: "Pivo" });
+    await createDrink({ name: "Kamilica", category: "Čaji" });
+    await createDrink({ name: "Mojito", category: "Koktajli" });
+    await createDrink({ name: "Cola", category: "Brezalkoholne" });
+
+    const res = await request(app).get("/api/drinks/categories");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(["Brezalkoholne", "Čaji", "Koktajli", "Pivo"]);
+  });
+
+  it("ne vrne kategorij, ki imajo samo deaktivirane pijače", async () => {
+    await createDrink({ name: "Laško", category: "Pivo" });
+    await createDrink({ name: "Merlot", category: "Vino", active: false });
+
+    const res = await request(app).get("/api/drinks/categories");
+
+    expect(res.body).toEqual(["Pivo"]);
+  });
+
+  it("brez pijač vrne prazen seznam", async () => {
+    const res = await request(app).get("/api/drinks/categories");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+});

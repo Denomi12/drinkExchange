@@ -4,7 +4,7 @@ import { notFound } from "../lib/http-error.js";
 import { idParam, price } from "../lib/validation.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { createDrink, listAllDrinks, updateDrink } from "../services/drink-admin.js";
-import { getDrinkHistory, listPublicDrinks } from "../services/drinks.js";
+import { getDrinkHistory, listCategories, listPublicDrinks } from "../services/drinks.js";
 
 export const drinksRouter = Router();
 
@@ -19,8 +19,23 @@ const drinkSchema = z.object({
   active: z.boolean().optional(),
 });
 
-drinksRouter.get("/", async (_req, res) => {
-  res.json(await listPublicDrinks());
+// Ponovljen parameter (?category=a&category=b) Express vrne kot tabelo, zato ga z.string() zavrne.
+const listQuery = z.object({
+  category: z
+    .string()
+    .trim()
+    .min(1, "Kategorija ne sme biti prazna")
+    .max(50, "Kategorija je lahko dolga največ 50 znakov")
+    .optional(),
+});
+
+drinksRouter.get("/", async (req, res) => {
+  res.json(await listPublicDrinks(listQuery.parse(req.query)));
+});
+
+// Kategorije aktivnih pijač za filter na javnem ceniku
+drinksRouter.get("/categories", async (_req, res) => {
+  res.json(await listCategories());
 });
 
 // Vse pijače (tudi neaktivne) z omejitvami – za upravitelja
