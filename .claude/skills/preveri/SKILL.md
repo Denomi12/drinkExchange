@@ -17,14 +17,14 @@ Iz korena repozitorija:
 .claude/skills/preveri/preveri.sh frontend   # samo frontend
 ```
 
-Skript po potrebi zažene PostgreSQL (`docker compose up -d`) in počaka nanj. Nato po vrsti zažene:
+Pri preverjanju backenda skript zažene PostgreSQL (`docker compose up -d --wait db`) in počaka, da je baza pripravljena. Nato po vrsti zažene:
 
 | Del | Ukazi |
 |---|---|
 | backend | `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` |
 | frontend | `npm run lint`, `npm run build` (tsc + vite), `npm test` |
 
-Skript ne preneha ob prvi napaki. Na koncu izpiše povzetek `OK` / `PADLO` za vsako fazo in vrne izhodno kodo različno od 0, če je kaj padlo.
+Skript ne preneha ob prvi napaki. Na koncu izpiše `Vse preverbe so uspele.` ali seznam faz z oznako `PADLO` in vrne izhodno kodo 1, če je kaj padlo.
 
 Če spreminjaš samo en del, je dovolj, da preveriš samo tega. Pred PR-jem zaženi oba.
 

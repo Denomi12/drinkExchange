@@ -1,53 +1,31 @@
 #!/usr/bin/env bash
-# Zažene iste preverbe kot CI (lint, typecheck/build, test) za backend in frontend.
-# Uporaba: .claude/skills/preveri/preveri.sh [backend|frontend|vse]   (privzeto: vse)
-set -u
 
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-TARGET="${1:-vse}"
-FAILED=()
-PASSED=()
+cd "$(dirname "$0")/../../.." || exit 1
+target="${1:-vse}"
+failed=""
 
-run() {
-  local name="$1" dir="$2"
-  shift 2
-  echo
-  echo "==> [$name] $*"
-  if (cd "$ROOT/$dir" && "$@"); then
-    PASSED+=("$name")
-  else
-    FAILED+=("$name")
-  fi
+check() {
+  local dir="$1"; shift
+  echo -e "\n==> [$dir] $*"
+  (cd "$dir" && "$@") || failed="$failed\n  PADLO  $dir: $*"
 }
 
-ensure_db() {
-  if ! (cd "$ROOT" && docker compose exec -T db pg_isready -U drinkexchange >/dev/null 2>&1); then
-    echo "==> Zaganjam PostgreSQL (docker compose up -d)"
-    (cd "$ROOT" && docker compose up -d) || { echo "Docker ni dosegljiv – testi backenda bodo padli."; return; }
-    for _ in $(seq 1 30); do
-      (cd "$ROOT" && docker compose exec -T db pg_isready -U drinkexchange >/dev/null 2>&1) && return
-      sleep 1
-    done
-    echo "PostgreSQL se ni zagnal v 30 s."
-  fi
-}
-
-if [[ "$TARGET" == "backend" || "$TARGET" == "vse" ]]; then
-  ensure_db
-  run "backend lint" backend npm run lint
-  run "backend typecheck" backend npm run typecheck
-  run "backend build" backend npm run build
-  run "backend test" backend npm test
+if [[ "$target" != "frontend" ]]; then
+  docker compose up -d --wait db
+  check backend npm run lint
+  check backend npm run typecheck
+  check backend npm run build
+  check backend npm test
 fi
 
-if [[ "$TARGET" == "frontend" || "$TARGET" == "vse" ]]; then
-  run "frontend lint" frontend npm run lint
-  run "frontend build" frontend npm run build
-  run "frontend test" frontend npm test
+if [[ "$target" != "backend" ]]; then
+  check frontend npm run lint
+  check frontend npm run build
+  check frontend npm test
 fi
 
-echo
-echo "================ POVZETEK ================"
-for p in "${PASSED[@]+"${PASSED[@]}"}"; do echo "  OK    $p"; done
-for f in "${FAILED[@]+"${FAILED[@]}"}"; do echo "  PADLO $f"; done
-[[ ${#FAILED[@]} -eq 0 ]]
+if [[ -n "$failed" ]]; then
+  echo -e "\n==> Nekaj je padlo:$failed"
+  exit 1
+fi
+echo -e "\n==> Vse preverbe so uspele."
