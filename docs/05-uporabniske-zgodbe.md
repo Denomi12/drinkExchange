@@ -118,7 +118,7 @@ Kriteriji sprejemljivosti:
 
 ### US-12 – Filtriranje cenika po kategorijah
 **Kot** gost **želim** filtrirati pijače po kategoriji, **da** hitreje najdem, kar me zanima.
-*Funkcionalnost:* #10
+*Funkcionalnost:* #10 · *Specifikacija:* [002 – Filtriranje cenika po kategorijah](specs/002-filtriranje-po-kategorijah/spec.md) (implementirano)
 
 Kriteriji sprejemljivosti:
 - Filter prikaže samo kategorije aktivnih pijač; izbira se ohrani ob samodejnem osveževanju.

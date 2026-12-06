@@ -24,7 +24,8 @@ flowchart LR
 
 | Metoda in pot | Dostop | Naloga |
 |---|---|---|
-| `GET /api/drinks` | javno | Trenutni cenik in spremembe cen. |
+| `GET /api/drinks?category=` | javno | Trenutni cenik in spremembe cen; neobvezen `category` vrne samo pijače te kategorije ([spec 002](specs/002-filtriranje-po-kategorijah/spec.md)). |
+| `GET /api/drinks/categories` | javno | Kategorije aktivnih pijač za filter cenika ([spec 002](specs/002-filtriranje-po-kategorijah/spec.md)). |
 | `GET /api/drinks/:id/history` | javno | Zgodovina cen izbrane pijače (zadnja ura). |
 | `POST /api/auth/login` | javno | Prijava zaposlenega. |
 | `POST /api/auth/logout` | prijavljen | Odjava. |
