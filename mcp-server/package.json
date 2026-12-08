@@ -1,0 +1,15 @@
+{
+  "name": "drinkexchange-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP strežnik, prek katerega kodirni agent uporablja DrinkExchange API",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  }
+}
