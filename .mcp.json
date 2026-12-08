@@ -3,6 +3,15 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86", "--output-dir", ".playwright-mcp"]
+    },
+    "drinkexchange": {
+      "command": "npm",
+      "args": ["--prefix", "mcp-server", "--silent", "start"],
+      "env": {
+        "BACKEND_URL": "${DRINKEXCHANGE_BACKEND_URL:-http://localhost:3000}",
+        "AGENT_EMAIL": "${DRINKEXCHANGE_AGENT_EMAIL}",
+        "AGENT_PASSWORD": "${DRINKEXCHANGE_AGENT_PASSWORD}"
+      }
     }
   }
 }

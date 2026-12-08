@@ -23,13 +23,14 @@ DrinkExchange je spletna aplikacija za bar, v katerem se cene pijač spreminjajo
 .
 ├── AGENTS.md            # navodila za AI agente (konvencije, ukazi, potek dela)
 ├── CLAUDE.md            # za Claude Code: uvozi AGENTS.md
-├── .mcp.json            # MCP strežnik Playwright (brez skrivnosti)
+├── .mcp.json            # MCP strežnika Playwright in DrinkExchange (brez skrivnosti)
 ├── .claude/             # skills/ (preveri, pisanje-testov), hooks/, settings.json
 ├── frontend/            # React + Vite aplikacija
 ├── backend/             # Express API, cenovno opravilo, Prisma
 │   ├── prisma/          # shema, migracije, seed
 │   ├── src/
 │   └── test/            # Vitest + Supertest
+├── mcp-server/          # MCP strežnik za agente (kliče REST API backenda)
 ├── docker/              # inicializacija baze
 ├── docker-compose.yml   # PostgreSQL za lokalni razvoj
 └── docs/
@@ -126,6 +127,7 @@ claude
 Claude Code lahko zaženemo tudi kot razširitev za VS Code ali JetBrains; vedno ga odpremo v korenu repozitorija, da prebere `CLAUDE.md` in `.claude/`.
 
 - Ob prvem zagonu agent ponudi odobritev MCP strežnika Playwright iz `.mcp.json` (v `.claude/settings.json` je že odobren).
+- Strežnik `drinkexchange` iz `.mcp.json` pred zagonom potrebuje okoljski spremenljivki `DRINKEXCHANGE_AGENT_EMAIL` in `DRINKEXCHANGE_AGENT_PASSWORD` (glej [mcp-server/README.md](mcp-server/README.md#zagon)).
 - Model izberemo z `/model`, skille zaženemo z `/preveri` in `/pisanje-testov` (agent jih uporabi tudi sam, ko naloga ustreza opisu).
 - Nova funkcionalnost gre po specifikacijskem toku: `spec.md` → `plan.md` (pregleda človek) → `tasks.md` → implementacija s testi → `preveri.sh` → PR. Vzorec je [docs/specs/001-najbolj-prodajane-pijace/](docs/specs/001-najbolj-prodajane-pijace/).
 
@@ -139,7 +141,8 @@ Claude Code lahko zaženemo tudi kot razširitev za VS Code ali JetBrains; vedno
 | [.claude/hooks/lint.sh](.claude/hooks/lint.sh) | Po vsakem urejanju `.ts`/`.tsx` zažene `eslint --fix` za to datoteko in agentu vrne preostale napake. |
 | [.claude/skills/preveri/](.claude/skills/preveri/) | Skill `preveri` in skript `preveri.sh`: lint, typecheck, build in testi kot v CI, z navodili za pogoste napake. |
 | [.claude/skills/pisanje-testov/](.claude/skills/pisanje-testov/) | Skill `pisanje-testov`: konvencije backend (Vitest + Supertest) in frontend testov, primer in pasti. |
-| [.mcp.json](.mcp.json) | MCP strežnik Playwright za preverjanje vmesnika v brskalniku; izhod v `.playwright-mcp/` (ni v gitu). |
+| [.mcp.json](.mcp.json) | MCP strežnik Playwright za preverjanje vmesnika v brskalniku (izhod v `.playwright-mcp/`, ni v gitu) in MCP strežnik `drinkexchange` (poverilnice iz okoljskih spremenljivk). |
+| [mcp-server/](mcp-server/) | Lasten MCP strežnik: 3 orodja (cenik, zgodovina cen, naročilo) in vir s podatkovnim modelom; zagon in primer v [mcp-server/README.md](mcp-server/README.md). |
 | [docs/specs/](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
 | [docs/adr/](docs/adr/) | Arhitekturne odločitve; agent upošteva samo ADR s statusom »sprejeto«. |
 
