@@ -14,7 +14,7 @@ DrinkExchange je spletna aplikacija za bar, v katerem se cene pijač spreminjajo
 | Backend         | Node.js, Express, TypeScript, node-cron     |
 | Podatkovna baza | PostgreSQL, Prisma ORM                      |
 | Avtentikacija   | express-session (strežniške seje), Argon2id |
-| Testiranje      | Vitest, Supertest                           |
+| Testiranje      | Vitest, Supertest, Playwright (E2E)         |
 | Razvojno okolje | Docker Compose, npm, Git                    |
 
 ## Struktura repozitorija
@@ -30,6 +30,7 @@ DrinkExchange je spletna aplikacija za bar, v katerem se cene pijač spreminjajo
 │   ├── prisma/          # shema, migracije, seed
 │   ├── src/
 │   └── test/            # Vitest + Supertest
+├── e2e/                 # E2E testi (Playwright): glavni uporabniški tokovi v brskalniku
 ├── mcp-server/          # MCP strežnik za agente (kliče REST API backenda)
 ├── docker/              # inicializacija baze
 ├── docker-compose.yml   # PostgreSQL za lokalni razvoj
@@ -91,18 +92,34 @@ npm run typecheck
 cd ../frontend && npm run lint && npm run build
 ```
 
+### E2E testi (Playwright)
+
+V mapi [e2e/](e2e/) je 5 testov, ki v brskalniku preverijo glavne tokove: gost filtrira cenik in odpre pijačo, natakar sestavi naročilo z zaklenjenimi cenami, zaključek naročila dvigne ceno, upravitelj doda in deaktivira pijačo, upravitelj ustvari natakarja in prodajo najde med naročili in v poročilu.
+
+```bash
+docker compose up -d
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+npm run report
+```
+
+Testi uporabljajo bazo `drinkexchange_test` (drugo nastaviš z `E2E_DATABASE_URL`), zato jih ne poganjaj hkrati z `npm test` v backendu. `globalSetup` napolni pijače (seed) ter ustvari upravitelja in natakarja, pred vsakim testom pa se baza vrne v to začetno stanje.
+
 ## CI/CD cevovod
 
 Cevovod je definiran v [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) in se zažene ob vsakem pull requestu na `main` in ob vsakem pushu na `main`.
 
-| Faza     | Kaj naredi                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| `lint`   | Z ESLintom preveri kodo backenda in frontenda.                                                                |
-| `build`  | Prevede backend (TypeScript) in zgradi frontend (Vite); rezultata shrani kot artefakta.                       |
-| `test`   | Ob servisu PostgreSQL zažene teste backenda in frontenda (Vitest) s poročilom o pokritosti kode.              |
-| `deploy` | Le ob pushu na `main` in ko `lint`, `build` in `test` uspejo: backend namesti na Railway, frontend na Vercel. |
+| Faza     | Kaj naredi                                                                                                                                                                                                                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint`   | Z ESLintom preveri kodo backenda in frontenda.                                                                                                                                                                                                                                                           |
+| `build`  | Prevede backend (TypeScript) in zgradi frontend (Vite); rezultata shrani kot artefakta.                                                                                                                                                                                                                  |
+| `test`   | Ob servisu PostgreSQL zažene teste backenda in frontenda (Vitest) s poročilom o pokritosti kode.                                                                                                                                                                                                         |
+| `e2e`    | Ob servisu PostgreSQL zažene E2E teste (Playwright, Chromium). Ob padcu naloži videoposnetke padlih testov kot artefakt `e2e-videos` in na PR doda komentar s povezavo nanj. |
+| `deploy` | Le ob pushu na `main` in ko `lint`, `build`, `test` in `e2e` uspejo: backend namesti na Railway, frontend na Vercel.                                                                                                                                                                                     |
 
-Faze `lint`, `build` in `test` tečejo vzporedno in so v zaščiti veje `main` nastavljene kot obvezne preverbe, zato pull requesta s padajočim cevovodom ni mogoče združiti.
+Faze `lint`, `build`, `test` in `e2e` tečejo vzporedno; `lint`, `build` in `test` so v zaščiti veje `main` nastavljene kot obvezne preverbe, zato pull requesta s padajočim cevovodom ni mogoče združiti.
 
 ## Agentno programiranje
 
@@ -133,18 +150,18 @@ Claude Code lahko zaženemo tudi kot razširitev za VS Code ali JetBrains; vedno
 
 ### Datoteke za agenta
 
-| Datoteka / mapa | Kaj vsebuje |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Glavna navodila: ukazi, struktura, kje je dokumentacija, konvencije kodiranja, specifikacijski tok, kaj se ne sme spreminjati brez potrditve. |
-| [CLAUDE.md](CLAUDE.md) | Vstopna točka za Claude Code; z `@AGENTS.md` uvozi skupna navodila. |
-| [.claude/settings.json](.claude/settings.json) | Dovoljenja (`allow`/`ask`/`deny` za ukaze in datoteke), odobren MCP strežnik in hook `PostToolUse`. |
-| [.claude/hooks/lint.sh](.claude/hooks/lint.sh) | Po vsakem urejanju `.ts`/`.tsx` zažene `eslint --fix` za to datoteko in agentu vrne preostale napake. |
-| [.claude/skills/preveri/](.claude/skills/preveri/) | Skill `preveri` in skript `preveri.sh`: lint, typecheck, build in testi kot v CI, z navodili za pogoste napake. |
-| [.claude/skills/pisanje-testov/](.claude/skills/pisanje-testov/) | Skill `pisanje-testov`: konvencije backend (Vitest + Supertest) in frontend testov, primer in pasti. |
-| [.mcp.json](.mcp.json) | MCP strežnik Playwright za preverjanje vmesnika v brskalniku (izhod v `.playwright-mcp/`, ni v gitu) in MCP strežnik `drinkexchange` (poverilnice iz okoljskih spremenljivk). |
-| [mcp-server/](mcp-server/) | Lasten MCP strežnik: 3 orodja (cenik, zgodovina cen, naročilo) in vir s podatkovnim modelom; zagon in primer v [mcp-server/README.md](mcp-server/README.md). |
-| [docs/specs/](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
-| [docs/adr/](docs/adr/) | Arhitekturne odločitve; agent upošteva samo ADR s statusom »sprejeto«. |
+| Datoteka / mapa                                                  | Kaj vsebuje                                                                                                                                                                   |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                                           | Glavna navodila: ukazi, struktura, kje je dokumentacija, konvencije kodiranja, specifikacijski tok, kaj se ne sme spreminjati brez potrditve.                                 |
+| [CLAUDE.md](CLAUDE.md)                                           | Vstopna točka za Claude Code; z `@AGENTS.md` uvozi skupna navodila.                                                                                                           |
+| [.claude/settings.json](.claude/settings.json)                   | Dovoljenja (`allow`/`ask`/`deny` za ukaze in datoteke), odobren MCP strežnik in hook `PostToolUse`.                                                                           |
+| [.claude/hooks/lint.sh](.claude/hooks/lint.sh)                   | Po vsakem urejanju `.ts`/`.tsx` zažene `eslint --fix` za to datoteko in agentu vrne preostale napake.                                                                         |
+| [.claude/skills/preveri/](.claude/skills/preveri/)               | Skill `preveri` in skript `preveri.sh`: lint, typecheck, build in testi kot v CI, z navodili za pogoste napake.                                                               |
+| [.claude/skills/pisanje-testov/](.claude/skills/pisanje-testov/) | Skill `pisanje-testov`: konvencije backend (Vitest + Supertest) in frontend testov, primer in pasti.                                                                          |
+| [.mcp.json](.mcp.json)                                           | MCP strežnik Playwright za preverjanje vmesnika v brskalniku (izhod v `.playwright-mcp/`, ni v gitu) in MCP strežnik `drinkexchange` (poverilnice iz okoljskih spremenljivk). |
+| [mcp-server/](mcp-server/)                                       | Lasten MCP strežnik: 3 orodja (cenik, zgodovina cen, naročilo) in vir s podatkovnim modelom; zagon in primer v [mcp-server/README.md](mcp-server/README.md).                  |
+| [docs/specs/](docs/specs/)                                       | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`).                                                                                                             |
+| [docs/adr/](docs/adr/)                                           | Arhitekturne odločitve; agent upošteva samo ADR s statusom »sprejeto«.                                                                                                        |
 
 ## Dokumentacija
 
