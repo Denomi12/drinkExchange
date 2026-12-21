@@ -21,7 +21,9 @@ export default defineConfig({
   retries: 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: CI ? [["list"], ["github"]] : [["list"], ["html", { open: "never" }]],
+  reporter: CI
+    ? [["list"], ["github"]]
+    : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     locale: "sl-SI",
@@ -33,7 +35,8 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: "npx prisma migrate deploy && npx tsx src/server.ts",
+      command:
+        "npx prisma generate && npx prisma migrate deploy && npx tsx src/server.ts",
       cwd: "../backend",
       env: backendEnv,
       url: `http://localhost:${API_PORT}/api/health`,
