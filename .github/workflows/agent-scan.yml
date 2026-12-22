@@ -1,0 +1,32 @@
+name: Pregled konfiguracije agenta
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".claude/skills/**"
+      - ".mcp.json"
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Snyk Agent Scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          NO_COLOR: "1"
+        run: uvx snyk-agent-scan@0.7.4 scan .mcp.json .claude/skills < /dev/null > scan.txt 2>&1 || true
+
+      - name: Komentar na PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '### Snyk Agent Scan\n\n```text\n%s\n```\n' "$(cat scan.txt)" > comment.md
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body-file comment.md
