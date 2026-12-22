@@ -1,0 +1,16 @@
+exit-code: 1
+severity:
+  - HIGH
+  - CRITICAL
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - "**/node_modules"
+    - "**/dist"
+    - "**/coverage"
+    - megalinter-reports
+vulnerability:
+  ignore-unfixed: false

@@ -1,0 +1,13 @@
+:include .gitignore
+
+.git/
+node_modules/
+dist/
+build/
+coverage/
+megalinter-reports/
+playwright-report/
+test-results/
+.playwright-mcp/
+backend/prisma/migrations/
+*.min.js

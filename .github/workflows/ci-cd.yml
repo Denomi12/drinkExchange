@@ -153,6 +153,34 @@ jobs:
           gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} \
             --body "E2E testi so padli. Videoposnetek: ${{ steps.video.outputs.artifact-url }}"
 
+  megalinter:
+    name: MegaLinter
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: MegaLinter
+        uses: oxsecurity/megalinter/flavors/javascript@v10
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Naloži poročilo MegaLinterja
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: megalinter-reports
+          path: |
+            megalinter-reports
+            mega-linter.log
+
   deploy:
     needs: [lint, build, test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

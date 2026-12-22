@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
+import { qualityRules } from "../eslint-quality.mjs";
 
 export default tseslint.config(
   { ignores: ["dist", "node_modules"] },
@@ -8,6 +9,7 @@ export default tseslint.config(
   {
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      ...qualityRules,
     },
   },
 );
