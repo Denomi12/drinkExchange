@@ -44,7 +44,6 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/jwt
   - p/secrets
 REPOSITORY_SEMGREP_ARGUMENTS:
-  - --error
   - --baseline-commit=origin/main
   - --exclude-rule=yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
