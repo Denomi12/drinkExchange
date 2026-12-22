@@ -1,0 +1,24 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "minLines": 5,
+  "format": ["typescript", "tsx", "javascript", "jsx"],
+  "gitignore": true,
+  "absolute": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.prisma/**",
+    "**/generated/**",
+    "**/prisma/migrations/**",
+    "**/*.tsbuildinfo",
+    "**/*.min.js",
+    "**/package-lock.json",
+    "**/megalinter-reports/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "**/.playwright-mcp/**"
+  ]
+}

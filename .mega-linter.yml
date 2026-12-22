@@ -1,0 +1,51 @@
+DEFAULT_BRANCH: main
+VALIDATE_ALL_CODEBASE: false
+
+ENABLE_LINTERS:
+  - TYPESCRIPT_ES
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+DISABLE_ERRORS: false
+
+ADDITIONAL_EXCLUDED_DIRECTORIES:
+  - dist
+  - coverage
+  - megalinter-reports
+  - playwright-report
+  - test-results
+  - .playwright-mcp
+  - migrations
+
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: true
+REPORTERS_MARKDOWN_TYPE: advanced
+
+TYPESCRIPT_ES_CONFIG_FILE: LINTER_DEFAULT
+TYPESCRIPT_ES_FILE_EXTENSIONS: [".ts", ".tsx"]
+TYPESCRIPT_ES_FILTER_REGEX_INCLUDE: ^(backend|frontend)/(src|test)/
+TYPESCRIPT_ES_PRE_COMMANDS:
+  - command: npm ci --ignore-scripts --no-audit --no-fund --prefix backend
+    cwd: workspace
+  - command: npm ci --ignore-scripts --no-audit --no-fund --prefix frontend
+    cwd: workspace
+
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+
+REPOSITORY_SEMGREP_RULESETS:
+  - p/owasp-top-ten
+  - p/typescript
+  - p/javascript
+  - p/react
+  - p/nodejs
+  - p/nodejsscan
+  - p/expressjs
+  - p/jwt
+  - p/secrets
+REPOSITORY_SEMGREP_ARGUMENTS:
+  - --error
+  - --baseline-commit=origin/main
+  - --exclude-rule=yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+
+REPOSITORY_TRIVY_CONFIG_FILE: trivy.yaml

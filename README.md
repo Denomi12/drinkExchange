@@ -117,9 +117,10 @@ Cevovod je definiran v [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml
 | `build`  | Prevede backend (TypeScript) in zgradi frontend (Vite); rezultata shrani kot artefakta.                                                                                                                                                                                                                  |
 | `test`   | Ob servisu PostgreSQL zažene teste backenda in frontenda (Vitest) s poročilom o pokritosti kode.                                                                                                                                                                                                         |
 | `e2e`    | Ob servisu PostgreSQL zažene E2E teste (Playwright, Chromium). Ob padcu naloži videoposnetke padlih testov kot artefakt `e2e-videos` in na PR doda komentar s povezavo nanj. |
+| `megalinter` | Le ob pull requestu v `main`. MegaLinter ([.mega-linter.yml](.mega-linter.yml)) pregleda samo spremenjene datoteke: ESLint (backend in frontend, skupna pravila v [eslint-quality.mjs](eslint-quality.mjs), vključno s preverjanji za bližnjice agentov: prazen catch, nedokončana implementacija, `test.only`/`test.skip`), jscpd za podvojeno kodo (prag 3 %, [.jscpd.json](.jscpd.json)), Semgrep z varnostnimi pravili ter Trivy za ranljivosti v odvisnostih ([trivy.yaml](trivy.yaml)). Rezultate doda kot komentar k PR in jih naloži kot artefakt `megalinter-reports`. |
 | `deploy` | Le ob pushu na `main` in ko `lint`, `build`, `test` in `e2e` uspejo: backend namesti na Railway, frontend na Vercel.                                                                                                                                                                                     |
 
-Faze `lint`, `build`, `test` in `e2e` tečejo vzporedno; `lint`, `build` in `test` so v zaščiti veje `main` nastavljene kot obvezne preverbe, zato pull requesta s padajočim cevovodom ni mogoče združiti.
+Faze `lint`, `build`, `test` in `e2e` tečejo vzporedno; `lint`, `build`, `test` in `MegaLinter` so v zaščiti veje `main` nastavljene kot obvezne preverbe, zato pull requesta s padajočim cevovodom ni mogoče združiti.
 
 ## Agentno programiranje
 
