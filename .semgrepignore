@@ -11,3 +11,4 @@ test-results/
 .playwright-mcp/
 backend/prisma/migrations/
 *.min.js
+.github/workflows/*.lock.yml
